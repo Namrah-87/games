@@ -175,7 +175,7 @@
 
     <div class="status" aria-live="polite">
       <span class="status-dot"></span>
-      <span id="statusText">X's turn</span>
+      <span id="playerTurn">X's turn</span>
     </div>
 
     <div class="board" id="board" role="grid" aria-label="Game board">
@@ -200,80 +200,80 @@
   </main>
 
   <script>
-    const board = document.getElementById("board");
-    const cells = [...document.querySelectorAll(".cell")];
-    const statusText = document.getElementById("statusText");
-    const resetButton = document.getElementById("reset");
-    const xScore = document.getElementById("xScore");
-    const oScore = document.getElementById("oScore");
-
-    let state = Array(9).fill("");
-    let current = "X";
-    let active = true;
-    let scores = { X: 0, O: 0 };
-
-    const wins = [
+    const cells = document.querySelectorAll(".cell");
+    const status = document.getElementById("playerTurn");
+    const winningLines = [
       [0, 1, 2], [3, 4, 5], [6, 7, 8],
       [0, 3, 6], [1, 4, 7], [2, 5, 8],
       [0, 4, 8], [2, 4, 6]
     ];
 
-    function play(index) {
-      if (!active || state[index]) return;
+    let turn = "X";
+    let moves = 0;
+    let gameOver = false;
+    let xWins = 0;
+    let oWins = 0;
 
-      state[index] = current;
-      const cell = cells[index];
-      cell.textContent = current;
-      cell.classList.add(current.toLowerCase());
-      cell.setAttribute("aria-label", `${cell.getAttribute("aria-label")}, ${current}`);
+    for (let i = 0; i < cells.length; i++) {
+      cells[i].addEventListener("click", function () {
+        if (gameOver || cells[i].textContent !== "") return;
 
-      const winningLine = wins.find(line =>
-        line.every(position => state[position] === current)
-      );
+        cells[i].textContent = turn;
+        cells[i].classList.add(turn.toLowerCase());
+        moves++;
 
-      if (winningLine) {
-        active = false;
-        scores[current]++;
-        xScore.textContent = scores.X;
-        oScore.textContent = scores.O;
-        winningLine.forEach(position => cells[position].classList.add("winner"));
-        statusText.textContent = `${current} wins!`;
-        return;
-      }
+        let won = false;
 
-      if (state.every(Boolean)) {
-        active = false;
-        statusText.textContent = "It's a draw!";
-        return;
-      }
+        for (let j = 0; j < winningLines.length; j++) {
+          const line = winningLines[j];
 
-      current = current === "X" ? "O" : "X";
-      statusText.textContent = `${current}'s turn`;
-    }
+          if (
+            cells[line[0]].textContent === turn &&
+            cells[line[1]].textContent === turn &&
+            cells[line[2]].textContent === turn
+          ) {
+            won = true;
+            cells[line[0]].classList.add("winner");
+            cells[line[1]].classList.add("winner");
+            cells[line[2]].classList.add("winner");
+            break;
+          }
+        }
 
-    function resetRound() {
-      state = Array(9).fill("");
-      current = "X";
-      active = true;
-      statusText.textContent = "X's turn";
-      cells.forEach((cell, index) => {
-        cell.textContent = "";
-        cell.className = "cell";
-        const labels = [
-          "Top left", "Top center", "Top right",
-          "Middle left", "Middle center", "Middle right",
-          "Bottom left", "Bottom center", "Bottom right"
-        ];
-        cell.setAttribute("aria-label", labels[index]);
+        if (won) {
+          gameOver = true;
+
+          if (turn === "X") {
+            xWins++;
+            document.getElementById("xScore").textContent = xWins;
+          } else {
+            oWins++;
+            document.getElementById("oScore").textContent = oWins;
+          }
+
+          status.textContent = turn + " wins!";
+        } else if (moves === 9) {
+          gameOver = true;
+          status.textContent = "It's a draw!";
+        } else {
+          turn = turn === "X" ? "O" : "X";
+          status.textContent = turn + "'s turn";
+        }
       });
     }
 
-    board.addEventListener("click", event => {
-      const cell = event.target.closest(".cell");
-      if (cell) play(Number(cell.dataset.index));
-    });
+    document.getElementById("reset").addEventListener("click", function () {
+      for (let i = 0; i < cells.length; i++) {
+        cells[i].textContent = "";
+        cells[i].className = "cell";
+      }
 
-    resetButton.addEventListener("click", resetRound);
+      turn = "X";
+      moves = 0;
+      gameOver = false;
+      status.textContent = "X's turn";
+    });
   </script>
 </body>
 </html>
+ 
