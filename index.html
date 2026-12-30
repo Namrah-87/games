@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic Tac Toe</title>
+  <style>
+    :root {
+      --ink: #1d1b20;
+      --paper: #f8f5ed;
+      --pink: #f7b2c1;
+      --blue: #8fc9dc;
+      --yellow: #f4d35e;
+      --green: #91c7a9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 28rem;
+      height: 28rem;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      opacity: 0.12;
+      z-index: -1;
+    }
+
+    body::before { left: -12rem; top: -10rem; }
+    body::after { right: -13rem; bottom: -11rem; }
+
+    .game {
+      width: min(88vw, 430px);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.5rem, 10vw, 4.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.07em;
+    }
+
+    .subtitle {
+      margin: 10px 0 24px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .status {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      margin-right: 8px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--pink);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      aspect-ratio: 1;
+      border: 3px solid var(--ink);
+      background: var(--ink);
+      gap: 3px;
+      box-shadow: 10px 10px 0 var(--yellow);
+    }
+
+    .cell {
+      border: 0;
+      border-radius: 0;
+      background: var(--paper);
+      cursor: pointer;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(4rem, 18vw, 6.5rem);
+      line-height: 1;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+
+    .cell:hover:empty {
+      background: #fffdf7;
+      transform: scale(0.96);
+    }
+
+    .cell.x { background: #dff0f5; }
+    .cell.o { background: #fde3e9; }
+    .cell.winner { background: var(--yellow); }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+    }
+
+    .score {
+      display: flex;
+      gap: 16px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .score span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .score b {
+      min-width: 28px;
+      padding: 4px 7px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: white;
+    }
+
+    #reset {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: var(--green);
+      color: var(--ink);
+      font: 800 0.78rem "Trebuchet MS", Arial, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 100ms ease, box-shadow 100ms ease;
+    }
+
+    #reset:active {
+      transform: translate(3px, 3px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    @media (max-height: 650px) {
+      h1 { font-size: 2.7rem; }
+      .subtitle { margin: 7px 0 12px; }
+      .status { min-height: 34px; margin-bottom: 8px; }
+      .actions { margin-top: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="Tic tac toe">
+    <h1>Tic Tac Toe</h1>
+    <p class="subtitle">Two player edition</p>
+
+    <div class="status" aria-live="polite">
+      <span class="status-dot"></span>
+      <span id="statusText">X's turn</span>
+    </div>
+
+    <div class="board" id="board" role="grid" aria-label="Game board">
+      <button class="cell" role="gridcell" aria-label="Top left" data-index="0"></button>
+      <button class="cell" role="gridcell" aria-label="Top center" data-index="1"></button>
+      <button class="cell" role="gridcell" aria-label="Top right" data-index="2"></button>
+      <button class="cell" role="gridcell" aria-label="Middle left" data-index="3"></button>
+      <button class="cell" role="gridcell" aria-label="Middle center" data-index="4"></button>
+      <button class="cell" role="gridcell" aria-label="Middle right" data-index="5"></button>
+      <button class="cell" role="gridcell" aria-label="Bottom left" data-index="6"></button>
+      <button class="cell" role="gridcell" aria-label="Bottom center" data-index="7"></button>
+      <button class="cell" role="gridcell" aria-label="Bottom right" data-index="8"></button>
+    </div>
+
+    <div class="actions">
+      <div class="score" aria-label="Score">
+        <span>X <b id="xScore">0</b></span>
+        <span>O <b id="oScore">0</b></span>
+      </div>
+      <button id="reset" type="button">New round</button>
+    </div>
+  </main>
+
+  <script>
+    const board = document.getElementById("board");
+    const cells = [...document.querySelectorAll(".cell")];
+    const statusText = document.getElementById("statusText");
+    const resetButton = document.getElementById("reset");
+    const xScore = document.getElementById("xScore");
+    const oScore = document.getElementById("oScore");
+
+    let state = Array(9).fill("");
+    let current = "X";
+    let active = true;
+    let scores = { X: 0, O: 0 };
+
+    const wins = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    function play(index) {
+      if (!active || state[index]) return;
+
+      state[index] = current;
+      const cell = cells[index];
+      cell.textContent = current;
+      cell.classList.add(current.toLowerCase());
+      cell.setAttribute("aria-label", `${cell.getAttribute("aria-label")}, ${current}`);
+
+      const winningLine = wins.find(line =>
+        line.every(position => state[position] === current)
+      );
+
+      if (winningLine) {
+        active = false;
+        scores[current]++;
+        xScore.textContent = scores.X;
+        oScore.textContent = scores.O;
+        winningLine.forEach(position => cells[position].classList.add("winner"));
+        statusText.textContent = `${current} wins!`;
+        return;
+      }
+
+      if (state.every(Boolean)) {
+        active = false;
+        statusText.textContent = "It's a draw!";
+        return;
+      }
+
+      current = current === "X" ? "O" : "X";
+      statusText.textContent = `${current}'s turn`;
+    }
+
+    function resetRound() {
+      state = Array(9).fill("");
+      current = "X";
+      active = true;
+      statusText.textContent = "X's turn";
+      cells.forEach((cell, index) => {
+        cell.textContent = "";
+        cell.className = "cell";
+        const labels = [
+          "Top left", "Top center", "Top right",
+          "Middle left", "Middle center", "Middle right",
+          "Bottom left", "Bottom center", "Bottom right"
+        ];
+        cell.setAttribute("aria-label", labels[index]);
+      });
+    }
+
+    board.addEventListener("click", event => {
+      const cell = event.target.closest(".cell");
+      if (cell) play(Number(cell.dataset.index));
+    });
+
+    resetButton.addEventListener("click", resetRound);
+  </script>
+</body>
+</html>
